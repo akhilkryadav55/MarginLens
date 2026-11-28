@@ -1,0 +1,7 @@
+event_id,customer_id,customer_name,segment,plan,model,feature,request_count,input_tokens,output_tokens,revenue_usd,cost_usd,recorded_at
+demo-001,atlas,Atlas Support,Customer experience,Growth,gpt-4o,Agent orchestration,81000,74200000,11800000,32000,1180.00,2026-11-27T14:00:00.000Z
+demo-002,atlas,Atlas Support,Customer experience,Growth,gpt-4o-mini,Conversation summaries,153000,164000000,29400000,32000,260.00,2026-11-26T14:00:00.000Z
+demo-003,echo,Echo AI,Developer tools,Growth,claude-3-5-sonnet,Document reasoning,44000,64200000,11800000,18000,371.40,2026-11-27T14:00:00.000Z
+demo-004,echo,Echo AI,Developer tools,Growth,gpt-4o-mini,Classification,78000,38400000,5200000,18000,8.90,2026-11-25T14:00:00.000Z
+demo-005,nova,Nova Commerce,Commerce,Scale,gpt-4o,Agent orchestration,39000,28700000,3600000,22000,107.75,2026-11-26T14:00:00.000Z
+demo-006,parachute,Parachute,Productivity,Starter,gpt-4o,Agent orchestration,57000,81200000,9700000,11000,300.00,2026-11-27T14:00:00.000Z
