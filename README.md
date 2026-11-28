@@ -20,7 +20,7 @@ The initial pricing hypothesis is **$99–$999 per month** depending on event vo
 
 ## Product workflow
 
-1. Start the local API and open the dashboard. A sample workspace loads automatically.
+1. Start the local API, use the one-time setup token to create the administrator password, then sign in. The fictional sample workspace loads after authentication.
 2. Review 30-day revenue, inference spend, gross margin, and revenue below the workspace floor.
 3. Explore customers, model usage, features, token volume, and event cost. Change the trend window between 7, 30, and 90 days.
 4. Import a CSV or JSON usage export. Each event is validated, normalized, persisted, and included in the customer margin calculation.
@@ -38,17 +38,17 @@ Use **Ctrl+K** or **⌘K** to open quick search, navigate pages, find a customer
 - **Data sources:** local API health, import endpoint, and integration roadmap.
 - **Settings:** workspace name, at-risk margin floor, demo model pricing, and demo data restore.
 - **Import:** CSV or JSON, up to 5 MB and 5,000 rows per request. A sample file is available in `public/demo-usage.csv`.
-- **Persistence:** server-side local JSON storage in `.data/state.json`, written through an atomic temporary-file rename.
+- **Persistence:** server-side AES-256-GCM encrypted state in `.data/state.json`, written through an atomic temporary-file rename.
 
 ## Architecture
 
     Browser: React 19 + TypeScript + Three.js
-                  │ REST /api
+                  │ same-origin REST + HttpOnly session + CSRF
                   ▼
-    Node.js HTTP API ─── Import validation and normalization
-                  │
+    Node.js API ── rate limits · origin checks · input validation
+                  │ authenticated access only
                   ▼
-    Local JSON store: .data/state.json
+    AES-256-GCM encrypted workspace + scrypt admin hash
                   │
                   └── Usage + revenue → margin analytics → review queue
 
@@ -77,12 +77,16 @@ The frontend uses React 19.3, TypeScript, Vite 8.4, Three.js 0.187, and Lucide i
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | API health status |
-| `GET` | `/api/state` | Load workspace state |
-| `PUT` | `/api/state` | Validate and save workspace state |
-| `POST` | `/api/import` | Import normalized usage rows |
-| `POST` | `/api/reset` | Restore the original demo workspace |
+| `GET` | `/api/auth/session` | Check first-run setup or the current session |
+| `POST` | `/api/auth/setup` | Create the one-time administrator account |
+| `POST` | `/api/auth/login` | Start an administrator session |
+| `POST` | `/api/auth/logout` | End the current administrator session |
+| `GET` | `/api/state` | Load workspace state (authenticated) |
+| `PUT` | `/api/state` | Validate and save workspace state (authenticated + CSRF) |
+| `POST` | `/api/import` | Import normalized usage rows (authenticated + CSRF) |
+| `POST` | `/api/reset` | Restore the demo workspace (authenticated + CSRF) |
 
-The Vite dev server proxies `/api` to the local Node API on port `5179`. A production build is served by the same Node process.
+The Vite dev server proxies `/api` to the local Node API on port `5179`. A production build is served by the same Node process. Workspace data routes require the administrator session; only health and the authentication bootstrap/session routes are public.
 
 ## Run locally
 
@@ -92,6 +96,8 @@ Requirements: Node.js 22.12+ and npm.
     npm run dev
 
 Open the local URL printed by Vite, usually `http://127.0.0.1:5173`.
+
+On first run, the API prints a one-time setup token in the local server console. Enter it in the setup screen and choose a password between 14 and 128 characters. MarginLens stores a salted scrypt hash, not the password. There is no public sign-up or default password.
 
 For a production-style local run:
 
@@ -107,6 +113,15 @@ Copy `.env.example` to `.env` only if you want to override defaults. Node does n
 - `PORT`: API port; default `5179`
 - `HOST`: bind address; default `127.0.0.1`
 - `MARGINLENS_DATA_DIR`: data directory; default `.data` in the project root
+- `NODE_ENV`: set to `production` to enable production checks
+- `MARGINLENS_PUBLIC_URL`: required in production; exact HTTPS origin for the custom domain, such as `https://app.example.com`
+- `MARGINLENS_ENCRYPTION_KEY`: required in production; base64url-encoded 32-byte key stored outside the repository and data directory
+- `MARGINLENS_SETUP_TOKEN`: required for first-run account setup in production; use at least 32 random characters and store it in a secrets manager
+- `MARGINLENS_TRUST_PROXY`: unset by default; set to `1` only when a trusted reverse proxy strips inbound `X-Forwarded-For` and writes its own value
+
+Generate an encryption key with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Generate a separate random setup token. Do not commit either value or reuse the local development key in production.
+
+Production requires `NODE_ENV=production`, a verified HTTPS custom-domain origin, the encryption key, and a setup token if no administrator exists yet. Put the Node process behind a TLS reverse proxy. DNS and TLS must be configured at the domain and hosting provider; this repository does not create or attach a live domain by itself.
 
 ## Import format
 
@@ -139,20 +154,23 @@ The JSON API accepts either a bare array of rows or an object with a `rows` arra
 
 ## Security and data boundaries
 
-This repository is an executable demo, **not a hosted multi-tenant production service**.
+This repository includes security controls for a single-administrator self-hosted deployment. It is **not** a multi-tenant service and has not been deployed or penetration-tested.
 
-- The API binds to `127.0.0.1` by default and has no authentication or tenant isolation.
-- Do not put production customer data in the sample workspace.
-- Do not bind this API to a public interface or deploy it publicly until authentication, authorization, tenant isolation, rate limiting, encrypted database storage, and a managed database have been added.
-- The included `.data/` directory and environment files are ignored by Git.
-- No prompt, completion, token count, or customer record is sent to an external model provider.
-- Imported rows without `cost_usd` use the illustrative local rate catalog in `server/import.mjs`; update those rates against your provider contract before using the results for business decisions.
+- Workspace state is authenticated-encrypted with AES-256-GCM. Development creates a key under ignored `.data/`; production requires `MARGINLENS_ENCRYPTION_KEY` from a secrets manager. Losing the key prevents data recovery.
+- Admin passwords are stored as unique-salt scrypt hashes. Sessions use HttpOnly, SameSite=Strict cookies; production cookies are Secure. Mutations require same-origin validation and a CSRF token.
+- API requests have per-route IP rate limits, a 5 MB body limit, strict JSON input handling, field and collection validation, and no cross-origin CORS allowance. Security headers include CSP, HSTS for configured HTTPS production, frame protection, and MIME sniffing protection.
+- Static serving is rooted at `dist/`; source files, `.data/`, environment files, and the project root are not served. `.env`, `.data/`, `node_modules/`, and build output are ignored by Git.
+- The in-memory session and rate-limit stores and local JSON persistence are intended for one Node process. They do not provide cross-instance coordination, tenant isolation, MFA, or managed backups. Use a managed database and shared rate limiter before scaling or offering multi-tenant access.
+- No prompt, completion, token count, or customer record is sent to an external model provider or analytics service. React renders imported labels as text; CSV export prefixes formula-leading text cells.
+- The current recommendation engine is deterministic. Approval is explicitly a local simulation and does not change billing or model routing.
+- Imported rows without `cost_usd` use illustrative model rates in `server/import.mjs`; verify current provider rates before using the results for business decisions.
+- See [SECURITY.md](SECURITY.md) for deployment and reporting guidance. The in-app Help & policy section contains Privacy & Security and Terms & Conditions pages.
 
 ## Round 2 build roadmap
 
 1. **Operational core:** keep the import, persistence, margin calculations, alert threshold, and human-reviewed recommendation workflow deployable and reproducible.
 2. **Data quality and observability:** connect a real OpenTelemetry collector and Stripe Billing in read-only mode; show missing joins, unmapped model prices, and stale customer revenue.
-3. **Production hardening:** add authentication, tenant isolation, PostgreSQL, background ingestion, audit retention, and per-tenant quotas.
+3. **Production scale:** replace local JSON persistence with PostgreSQL, add tenant-aware authorization, shared rate limits, backup and restore, and operational audit retention.
 4. **Commercial proof:** demonstrate an account whose usage causes a margin warning, inspect evidence, approve a simulation, and explain a paid tier.
 
 ## Technology notes
@@ -165,6 +183,14 @@ This repository is an executable demo, **not a hosted multi-tenant production se
 ## License
 
 MarginLens is available under the MIT License. See [LICENSE](LICENSE).
+
+## Interface details
+
+- Dark and light themes are available from the header and persist in the current browser.
+- Sidebar destinations switch on hover and click. Settings sections and Intelligence filters are interactive controls.
+- The 3D margin constellation stays still until a user drags it or uses the arrow keys.
+- Planned connectors are labeled as not connected and have no action buttons.
+- There is no “Made with AI” badge, testimonial, customer review, or third-party AI claim. Sample accounts and recommendation values are fictional demo data.
 
 ## Credits
 

@@ -1,7 +1,7 @@
 {
   "name": "marginlens",
   "version": "1.0.0",
-  "private": false,
+  "private": true,
   "type": "module",
   "description": "AI product unit economics and gross margin observability",
   "engines": {
@@ -24,7 +24,7 @@
   "devDependencies": {
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@types/three": "^0.187.0",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.0",
     "typescript": "5.9.3",
     "vite": "8.4.0"

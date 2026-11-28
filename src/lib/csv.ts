@@ -88,8 +88,13 @@ export function downloadCustomerCsv(state: AppState): void {
       Math.round(requests),
     ];
   });
+  const csvCell = (value: string | number) => {
+    const text = String(value);
+    const safeText = typeof value === "string" && /^[\s]*[=+@\-\t\r]/.test(text) ? "'" + text : text;
+    return '"' + safeText.replaceAll('"', '""') + '"';
+  };
   const content = [headers, ...rows]
-    .map((values) => values.map((value) => '"' + String(value).replaceAll('"', '""') + '"').join(","))
+    .map((values) => values.map(csvCell).join(","))
     .join("\r\n");
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");

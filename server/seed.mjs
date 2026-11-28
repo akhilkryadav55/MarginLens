@@ -1,12 +1,12 @@
 const customerSeeds = [
   { id: "northstar", name: "Northstar Finance", segment: "Fintech", plan: "Scale", mrrUsd: 42000, monthlyCost: 5800, requests: 820000, inputTokens: 930000000, outputTokens: 118000000, color: "#c7f36a" },
-  { id: "atlas", name: "Atlas Support", segment: "Customer experience", plan: "Growth", mrrUsd: 32000, monthlyCost: 10200, requests: 1460000, inputTokens: 1780000000, outputTokens: 244000000, color: "#a6a2ff" },
-  { id: "lumen", name: "Lumen Health", segment: "Healthcare", plan: "Scale", mrrUsd: 28000, monthlyCost: 6700, requests: 970000, inputTokens: 960000000, outputTokens: 158000000, color: "#60d8ce" },
-  { id: "echo", name: "Echo AI", segment: "Developer tools", plan: "Growth", mrrUsd: 18000, monthlyCost: 8400, requests: 1250000, inputTokens: 1940000000, outputTokens: 310000000, color: "#ff9279" },
-  { id: "nova", name: "Nova Commerce", segment: "Commerce", plan: "Scale", mrrUsd: 22000, monthlyCost: 3900, requests: 745000, inputTokens: 780000000, outputTokens: 112000000, color: "#80aaff" },
-  { id: "cobalt", name: "Cobalt Legal", segment: "Legal tech", plan: "Growth", mrrUsd: 15000, monthlyCost: 2800, requests: 390000, inputTokens: 490000000, outputTokens: 72000000, color: "#e9c56c" },
-  { id: "parachute", name: "Parachute", segment: "Productivity", plan: "Starter", mrrUsd: 11000, monthlyCost: 3800, requests: 620000, inputTokens: 880000000, outputTokens: 139000000, color: "#f17eae" },
-  { id: "aether", name: "Aether Research", segment: "Research", plan: "Scale", mrrUsd: 18420, monthlyCost: 1180, requests: 245000, inputTokens: 208000000, outputTokens: 39000000, color: "#86d49a" },
+  { id: "atlas", name: "Atlas Support", segment: "Customer experience", plan: "Growth", mrrUsd: 32000, monthlyCost: 10200, requests: 1460000, inputTokens: 1780000000, outputTokens: 244000000, color: "#f4f5f1" },
+  { id: "lumen", name: "Lumen Health", segment: "Healthcare", plan: "Scale", mrrUsd: 28000, monthlyCost: 6700, requests: 970000, inputTokens: 960000000, outputTokens: 158000000, color: "#d9ff88" },
+  { id: "echo", name: "Echo AI", segment: "Developer tools", plan: "Growth", mrrUsd: 18000, monthlyCost: 8400, requests: 1250000, inputTokens: 1940000000, outputTokens: 310000000, color: "#c7f36a" },
+  { id: "nova", name: "Nova Commerce", segment: "Commerce", plan: "Scale", mrrUsd: 22000, monthlyCost: 3900, requests: 745000, inputTokens: 780000000, outputTokens: 112000000, color: "#dbe0d6" },
+  { id: "cobalt", name: "Cobalt Legal", segment: "Legal tech", plan: "Growth", mrrUsd: 15000, monthlyCost: 2800, requests: 390000, inputTokens: 490000000, outputTokens: 72000000, color: "#c7f36a" },
+  { id: "parachute", name: "Parachute", segment: "Productivity", plan: "Starter", mrrUsd: 11000, monthlyCost: 3800, requests: 620000, inputTokens: 880000000, outputTokens: 139000000, color: "#e8ede4" },
+  { id: "aether", name: "Aether Research", segment: "Research", plan: "Scale", mrrUsd: 18420, monthlyCost: 1180, requests: 245000, inputTokens: 208000000, outputTokens: 39000000, color: "#bce580" },
 ];
 
 const modelMix = [
